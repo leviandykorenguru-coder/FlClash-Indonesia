@@ -184,7 +184,10 @@ jobs:
       - name: Siapkan Gradle
         uses: gradle/actions/setup-gradle@v6
 
+      - name: Pasang dependensi sistem Linux
+        run: sudo apt-get update && sudo apt-get install -y libglib2.0-dev pkg-config
 
+      - name: Pasang dependensi dan bangun APK ARM64
         run: |
           flutter pub get
           dart run tool/package.dart android --env stable --arch arm64 -v
