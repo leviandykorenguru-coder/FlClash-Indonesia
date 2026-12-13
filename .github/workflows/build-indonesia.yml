@@ -1,0 +1,201 @@
+name: Build FlClash Indonesia
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: Ambil sumber beserta submodule
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Siapkan Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Buat terjemahan Bahasa Indonesia
+        run: |
+          python -m pip install --quiet argostranslate
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          import argostranslate.package
+          import argostranslate.translate
+
+          argostranslate.package.update_package_index()
+          packages = argostranslate.package.get_available_packages()
+          package = next(p for p in packages if p.from_code == "en" and p.to_code == "id")
+          argostranslate.package.install_from_path(package.download())
+          translator = argostranslate.translate.get_translation_from_codes("en", "id")
+
+          source_path = Path("arb/intl_en.arb")
+          source = json.loads(source_path.read_text(encoding="utf-8"))
+          result = {}
+          for key, value in source.items():
+              if key.startswith("@") or not isinstance(value, str):
+                  result[key] = value
+              elif "{" in value or "}" in value:
+                  result[key] = value
+              else:
+                  try:
+                      result[key] = translator.translate(value)
+                  except Exception:
+                      result[key] = value
+
+          manual = {
+              "rule": "Aturan", "rules": "Aturan", "global": "Global",
+              "direct": "Langsung", "dashboard": "Dasbor", "proxies": "Proxy",
+              "profile": "Profil", "profiles": "Profil", "tools": "Peralatan",
+              "logs": "Log", "resources": "Sumber daya",
+              "trafficUsage": "Penggunaan data", "networkSpeed": "Kecepatan jaringan",
+              "outboundMode": "Mode koneksi", "serviceStatus": "Status layanan",
+              "upload": "Unggah", "download": "Unduh", "usedTraffic": "Data terpakai",
+              "totalTraffic": "Total data", "expireTime": "Waktu kedaluwarsa",
+              "nullProfileDesc": "Tambahkan profil untuk memulai",
+              "settings": "Pengaturan", "language": "Bahasa",
+              "defaultText": "Bawaan", "more": "Lainnya", "other": "Lainnya",
+              "about": "Tentang", "edit": "Edit", "confirm": "Konfirmasi",
+              "update": "Perbarui", "add": "Tambah", "save": "Simpan",
+              "delete": "Hapus", "seconds": "detik", "name": "Nama",
+              "rename": "Ganti nama", "autoUpdate": "Pembaruan otomatis",
+              "autoUpdateInterval": "Jeda pembaruan otomatis", "preview": "Pratinjau",
+              "auto": "Otomatis", "light": "Terang", "dark": "Gelap",
+              "submit": "Kirim", "selectAll": "Pilih semua",
+              "cancelSelectAll": "Batalkan semua pilihan", "port": "Port",
+              "logLevel": "Tingkat log", "show": "Tampilkan", "exit": "Keluar",
+              "close": "Tutup", "cancel": "Batal", "copy": "Salin",
+              "paste": "Tempel", "search": "Cari", "reset": "Atur ulang",
+              "start": "Mulai", "stop": "Berhenti", "running": "Berjalan",
+              "stopped": "Berhenti", "status": "Status", "runTime": "Waktu aktif",
+              "organization": "Organisasi", "connections": "Koneksi",
+              "requests": "Permintaan", "dnsQueries": "Kueri DNS",
+              "delay": "Latensi", "timeout": "Waktu habis",
+              "delayTest": "Tes latensi", "refresh": "Segarkan",
+              "success": "Berhasil", "failed": "Gagal", "error": "Kesalahan",
+              "warning": "Peringatan", "information": "Informasi",
+              "downloadSpeed": "Kecepatan unduh", "uploadSpeed": "Kecepatan unggah",
+              "theme": "Tema", "themeMode": "Mode tema", "themeColor": "Warna tema",
+              "allowLan": "Izinkan LAN", "autoRun": "Jalankan otomatis",
+              "autoCheckUpdate": "Periksa pembaruan otomatis",
+              "checkCertificate": "Verifikasi sertifikat TLS",
+              "accessControl": "Kontrol akses", "file": "Berkas", "url": "URL",
+              "link": "Tautan", "qrcode": "Kode QR", "create": "Buat",
+              "importFromLink": "Impor dari tautan", "select": "Pilih",
+              "sort": "Urutkan", "back": "Kembali", "next": "Berikutnya",
+              "on": "Aktif", "off": "Nonaktif", "enable": "Aktifkan",
+              "disable": "Nonaktifkan", "enabled": "Aktif",
+              "disabled": "Nonaktif", "proxy": "Proxy", "mode": "Mode",
+              "app": "Aplikasi", "system": "Sistem", "general": "Umum",
+              "advanced": "Lanjutan", "appearance": "Tampilan",
+              "network": "Jaringan", "connection": "Koneksi",
+              "version": "Versi", "checkUpdate": "Periksa pembaruan",
+              "latestVersion": "Versi terbaru", "currentVersion": "Versi saat ini",
+              "noData": "Tidak ada data", "clear": "Bersihkan",
+              "share": "Bagikan", "downloaded": "Sudah diunduh",
+              "downloading": "Sedang mengunduh", "install": "Pasang",
+              "restart": "Mulai ulang", "open": "Buka",
+              "serviceAvailable": "Tersedia", "serviceUnavailable": "Tidak tersedia",
+              "serviceFailed": "Pemeriksaan gagal", "serviceBlocked": "Diblokir",
+              "servicePending": "Belum diperiksa", "serviceManage": "Kelola layanan",
+              "serviceCheckAll": "Periksa semua", "coreStoppedDesc": "Layanan inti berhenti tiba-tiba",
+              "vpnPermissionNotGranted": "Izin VPN belum diberikan",
+              "vpnServiceStartFailed": "Layanan VPN gagal dimulai",
+              "disclaimer": "Peringatan", "agree": "Setuju", "disagree": "Tidak setuju",
+              "privacy": "Privasi", "security": "Keamanan",
+          }
+          for key, value in manual.items():
+              if key in source:
+                  result[key] = value
+
+          Path("arb/intl_id.arb").write_text(
+              json.dumps(result, ensure_ascii=False, indent=2) + "\n",
+              encoding="utf-8",
+          )
+          PY
+
+      - name: Jadikan aplikasi terpisah dan Bahasa Indonesia sebagai bawaan
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+
+          gradle = Path("android/app/build.gradle.kts")
+          text = gradle.read_text(encoding="utf-8")
+          text = text.replace('applicationId = "com.follow.clash"', 'applicationId = "com.follow.clash.indonesia"')
+          gradle.write_text(text, encoding="utf-8")
+
+          strings = Path("android/common/src/main/res/values/strings.xml")
+          text = strings.read_text(encoding="utf-8")
+          text = text.replace("<string name="app_name">FlClash</string>", "<string name="app_name">FlClash Indonesia</string>")
+          text = text.replace("FlClash Service", "Layanan FlClash Indonesia")
+          strings.write_text(text, encoding="utf-8")
+
+          app = Path("lib/application.dart")
+          text = app.read_text(encoding="utf-8")
+          text = text.replace("locale: getLocaleForString(locale),", "locale: getLocaleForString(locale ?? 'id'),")
+          app.write_text(text, encoding="utf-8")
+
+          labels = Path("lib/common/l10n_labels.dart")
+          text = labels.read_text(encoding="utf-8")
+          text = text.replace("'ja' => appLocalizations.ja,", "'id' => 'Bahasa Indonesia',\n      'ja' => appLocalizations.ja,")
+          labels.write_text(text, encoding="utf-8")
+
+          localizations = Path("lib/common/app_localizations.dart")
+          text = localizations.read_text(encoding="utf-8")
+          text = text.replace("const Locale('en')", "const Locale('id')")
+          localizations.write_text(text, encoding="utf-8")
+          PY
+
+      - name: Siapkan Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: "3.50.1"
+          cache: true
+
+      - name: Siapkan Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.27.1"
+          cache: true
+          cache-dependency-path: core/go.sum
+
+      - name: Siapkan Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Siapkan Android NDK
+        uses: nttld/setup-ndk@v1
+        with:
+          ndk-version: r28c
+          link-to-sdk: true
+
+      - name: Siapkan Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Pasang dependensi dan bangun APK ARM64
+        run: |
+          flutter pub get
+          dart run tool/package.dart android --env stable --arch arm64 -v
+
+      - name: Tampilkan hasil
+        run: find dist -maxdepth 2 -type f -printf '%p %k KB\n'
+
+      - name: Unggah APK Indonesia
+        uses: actions/upload-artifact@v4
+        with:
+          name: FlClash-Indonesia-Android-ARM64
+          path: dist/*.apk
+          if-no-files-found: error
+          retention-days: 30
