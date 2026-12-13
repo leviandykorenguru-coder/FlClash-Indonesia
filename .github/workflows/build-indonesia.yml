@@ -135,7 +135,7 @@ jobs:
 
           strings = Path("android/common/src/main/res/values/strings.xml")
           text = strings.read_text(encoding="utf-8")
-          text = text.replace("<string name="app_name">FlClash</string>", "<string name="app_name">FlClash Indonesia</string>")
+          text = text.replace('<string name="app_name">FlClash</string>', '<string name="app_name">FlClash Indonesia</string>')
           text = text.replace("FlClash Service", "Layanan FlClash Indonesia")
           strings.write_text(text, encoding="utf-8")
 
