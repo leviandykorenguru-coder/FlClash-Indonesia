@@ -190,9 +190,9 @@ jobs:
           sudo apt-get install -y libglib2.0-dev libgtk-3-dev libclang-dev pkg-config
           NDK_PREBUILT="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64"
           LIBCLANG="$(find /usr/lib/llvm-* -name 'libclang.so*' -type f | sort -V | tail -1)"
-          sudo mkdir -p "$NDK_PREBUILT/lib"
-          sudo ln -sf "$LIBCLANG" "$NDK_PREBUILT/lib/libclang.so"
-          echo "LIBCLANG_PATH=$NDK_PREBUILT/lib" >> "$GITHUB_ENV"
+          sudo mkdir -p "$NDK_PREBUILT/lib64"
+          sudo install -m 755 "$LIBCLANG" "$NDK_PREBUILT/lib64/libclang.so"
+          echo "LIBCLANG_PATH=$NDK_PREBUILT/lib64" >> "$GITHUB_ENV"
 
       - name: Pasang dependensi dan bangun APK ARM64
         run: |
